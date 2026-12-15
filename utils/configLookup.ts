@@ -58,7 +58,7 @@ export function getInsuranceOptionById(config: RentalConfig | null | undefined, 
 export function isRcaInsurance(config: RentalConfig | null | undefined, insuranceId: string): boolean {
   const opt = getInsuranceOptionById(config, insuranceId)
   if (!opt) return false
-  return /^\s*rca\b/i.test(opt.name || '')
+  return /^\s*rca\b|\b(no|senza)[\s-]*kasko\b/i.test(opt.name || '')
 }
 
 /** Get insurance options for a category + tier */

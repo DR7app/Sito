@@ -815,7 +815,7 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
   // direzione in Centralina Pro (comincia per RCA). Nessun id fisso: gli id
   // in Centralina sono codici generati, e il vecchio confronto con 'RCA'
   // non corrispondeva piu' a nulla.
-  const isRcaOpt = (o: { name?: string } | undefined | null) => /^\s*rca\b/i.test(String(o?.name ?? ''));
+  const isRcaOpt = (o: { name?: string } | undefined | null) => /^\s*rca\b|\b(no|senza)[\s-]*kasko\b/i.test(String(o?.name ?? ''));
   const isRcaSelected = (opts: { id?: string; name?: string }[], id: string) =>
     isRcaOpt(opts.find(o => o.id === id));
 
@@ -827,7 +827,7 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
     String(n ?? '')
       .toLowerCase()
       .replace(/\([^)]*\)/g, ' ')      // "RCA Compresa (no Kasko)" e "RCA" sono la stessa cosa
-      .replace(/kasko|compresa|inclusa/g, ' ')
+      .replace(/\b(no|senza)[\s-]*kasko\b|kasko|formula|compresa|inclusa/g, ' ')
       .replace(/[^a-z0-9]/g, '');
   const stessaAssicurazione = (a: string | null | undefined, b: string | null | undefined) => {
     const x = nomeAssicurazioneNormalizzato(a);

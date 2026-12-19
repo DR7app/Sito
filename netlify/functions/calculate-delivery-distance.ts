@@ -21,8 +21,9 @@ import { createClient } from '@supabase/supabase-js'
 import { getCorsOrigin } from './utils/cors'
 import { convertProToLegacy } from './utils/convertProConfig'
 
-const DR7_OFFICE_LAT = 39.2238
-const DR7_OFFICE_LON = 9.1217
+// 19/12/2026 (direzione): posizione esatta della sede, tutto si calcola da qui.
+const DR7_OFFICE_LAT = 39.242085
+const DR7_OFFICE_LON = 9.152334
 // 2026-05-29: niente piu' DEFAULT_PRICE_PER_KM hardcoded. La sorgente di
 // verita' e' centralina_pro_config.servizi.delivery (by_category + flat
 // fallback). Se nessun valore e' configurato per la categoria del

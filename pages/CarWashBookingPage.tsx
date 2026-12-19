@@ -477,7 +477,7 @@ const CarWashBookingPage: React.FC<CarWashBookingPageProps> = ({
   // Periodi in cui le prenotazioni lavaggio sono BLOCCATE (Centralina Pro >
   // Automazioni > Blocco prenotazioni lavaggio): le date Dal–Al incluse non
   // sono prenotabili.
-  const [blockRanges, setBlockRanges] = useState<{ from: string; to: string; message?: string }[]>([]);
+  const [blockRanges, setBlockRanges] = useState<{ from: string; to: string; message?: string; weekdays?: number[] }[]>([]);
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -505,7 +505,10 @@ const CarWashBookingPage: React.FC<CarWashBookingPageProps> = ({
         };
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const ranges = (rangesDi(cfgLav) ?? rangesDi(cfgMain) ?? []) as any[];
-        setBlockRanges(ranges.filter(r => r && r.from && r.to).map(r => ({ from: String(r.from), to: String(r.to), message: r.message ? String(r.message) : undefined })));
+        setBlockRanges(ranges.filter(r => r && r.from && r.to).map(r => ({
+          from: String(r.from), to: String(r.to), message: r.message ? String(r.message) : undefined,
+          weekdays: Array.isArray(r.weekdays) ? r.weekdays.map(Number).filter((n: number) => Number.isInteger(n) && n >= 0 && n <= 6) : [],
+        })));
       } catch (e) {
         console.warn('[CarWashBookingPage] Prime Flex price fetch failed, using fallback 4.90:', e);
       }
@@ -513,7 +516,13 @@ const CarWashBookingPage: React.FC<CarWashBookingPageProps> = ({
     return () => { cancelled = true; };
   }, []);
   // Periodo di blocco che copre la data (o null).
-  const blockedRangeFor = (dateStr: string) => blockRanges.find(r => dateStr >= r.from && dateStr <= r.to) || null;
+  // 19/12/2026 (direzione): un periodo puo' bloccare solo alcuni giorni della
+  // settimana (0=Dom..6=Sab, es. ogni lunedi' per un anno). Vuoto = tutti i giorni.
+  const giornoSettimana = (dateStr: string) => { const [y, m, d] = dateStr.split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1).getDay(); };
+  const blockedRangeFor = (dateStr: string) => blockRanges.find(r =>
+    dateStr >= r.from && dateStr <= r.to
+    && (!r.weekdays || r.weekdays.length === 0 || r.weekdays.includes(giornoSettimana(dateStr)))
+  ) || null;
 
   // Credit wallet state
   const [paymentMethod, setPaymentMethod] = useState<'nexi' | 'credit'>('nexi');

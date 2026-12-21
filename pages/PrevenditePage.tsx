@@ -393,6 +393,23 @@ const PrevenditePage: React.FC = () => {
     );
   };
 
+  // 21/12/2026 (direzione): "posti due, vendute una, ne rimangono una", per
+  // dare fretta. Si vedono sempre quando la promo ha i posti limitati.
+  const RighePosti: React.FC<{ p: Promozione }> = ({ p }) => {
+    if (p.posti_totali === null || p.posti_residui === null) return null;
+    const venduti = Math.max(0, p.posti_totali - p.posti_residui);
+    return (
+      <>
+        <dt className="text-amber-400 uppercase tracking-wider">{t({ it: 'Posti', en: 'Places' })}</dt>
+        <dd className="text-amber-400 text-right font-medium">{p.posti_totali}</dd>
+        <dt className="text-amber-400 uppercase tracking-wider">{t({ it: 'Venduti', en: 'Sold' })}</dt>
+        <dd className="text-amber-400 text-right font-medium">{venduti}</dd>
+        <dt className="text-amber-400 uppercase tracking-wider">{t({ it: 'Ne restano', en: 'Left' })}</dt>
+        <dd className="text-amber-400 text-right font-bold">{p.posti_residui}</dd>
+      </>
+    );
+  };
+
   const DettagliPromo: React.FC<{ p: Promozione }> = ({ p }) => promozioneRicarica(p) ? (
     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
       <dt className="text-gray-500">{t({ it: 'Paghi', en: 'You pay' })}</dt>
@@ -401,12 +418,7 @@ const PrevenditePage: React.FC = () => {
       <dd className="text-white text-right font-medium">{euro((Number(p.ricarica_credito) || 0) - (Number(p.ricarica_importo) || 0))}</dd>
       <dt className="text-gray-500">{t({ it: 'Credito totale', en: 'Total credit' })}</dt>
       <dd className="text-white text-right font-medium">{euro(Number(p.ricarica_credito) || 0)}</dd>
-      {p.posti_residui !== null && p.posti_residui <= 5 && (
-        <>
-          <dt className="text-amber-400 uppercase tracking-wider">{t({ it: 'Posti', en: 'Places' })}</dt>
-          <dd className="text-amber-400 text-right font-medium">{t({ it: 'ne restano', en: 'only' })} {p.posti_residui}</dd>
-        </>
-      )}
+      <RighePosti p={p} />
     </dl>
   ) : (
     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
@@ -428,12 +440,7 @@ const PrevenditePage: React.FC = () => {
       )}
       <dt className="text-gray-500">{t({ it: 'Veicolo', en: 'Vehicle' })}</dt>
       <dd className="text-white text-right font-medium">{Array.from(new Set(p.veicoli.map(v => v.nome))).join(', ')}</dd>
-      {p.posti_residui !== null && p.posti_residui <= 5 && (
-        <>
-          <dt className="text-amber-400 uppercase tracking-wider">{t({ it: 'Posti', en: 'Places' })}</dt>
-          <dd className="text-amber-400 text-right font-medium">{t({ it: 'ne restano', en: 'only' })} {p.posti_residui}</dd>
-        </>
-      )}
+      <RighePosti p={p} />
     </dl>
   );
 
@@ -576,9 +583,9 @@ const PrevenditePage: React.FC = () => {
                       ))}
                     </div>
 
-                    {rimasti !== null && rimasti <= 5 && (
+                    {rimasti !== null && p.posti_totali !== null && (
                       <p className="text-xs text-amber-400 uppercase tracking-wider">
-                        {t({ it: 'Ne restano', en: 'Only' })} {rimasti}
+                        {t({ it: 'Posti', en: 'Places' })} {p.posti_totali} · {t({ it: 'Venduti', en: 'Sold' })} {p.posti_venduti} · {t({ it: 'Ne restano', en: 'Left' })} <span className="font-bold">{Math.max(0, rimasti)}</span>
                       </p>
                     )}
 

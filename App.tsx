@@ -61,6 +61,7 @@ import PartnerSecuritySettings from './pages/partner/settings/PartnerSecuritySet
 import PartnerNotificationSettings from './pages/partner/settings/PartnerNotificationSettings';
 import PartnerPayoutSettings from './pages/partner/settings/PartnerPayoutSettings';
 import CookieBanner from './components/ui/CookieBanner';
+import NovitaSitoWidget from './components/ui/NovitaSito';
 import PrevenditePopup from './components/ui/PrevenditePopup';
 import PrevenditePage from './pages/PrevenditePage';
 import MiePrevendite from './pages/account/MiePrevendite';
@@ -517,6 +518,8 @@ const MainContent = () => {
         <CarrelloDrawer />
         <VerificationModal />
         <CookieBanner />
+        {/* 22/12/2026: novita' e avvisi di urgenza (Centralina Pro > Notifiche sito) */}
+        <NovitaSitoWidget />
         <PrevenditePopup />
         <ConsentPopupManager />
         {aspetto.auto_booking_popup_enabled && <AutoBookingPopup />}

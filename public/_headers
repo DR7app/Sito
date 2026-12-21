@@ -9,3 +9,6 @@
   Cache-Control: public, max-age=86400
 /site.webmanifest
   Cache-Control: public, max-age=86400
+/sw-notifiche.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /

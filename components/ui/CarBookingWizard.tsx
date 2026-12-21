@@ -7127,7 +7127,7 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
                         value={codiceNcInput}
                         onChange={e => { setCodiceNcInput(e.target.value.toUpperCase()); setCodiceNcErrore(null); }}
                         onKeyDown={e => { if (e.key === 'Enter') void verificaCodiceNoCauzione(); }}
-                        placeholder="NC-XXXX-XXXX"
+                        placeholder="DR7-XXXX-XXXX"
                         className="flex-1 min-w-0 bg-black border border-gray-600 px-3 py-2 text-white text-sm uppercase tracking-wider outline-none focus:border-white"
                       />
                       <button

@@ -17,9 +17,12 @@ const SCOPE = 'no_cauzione';
 const VALIDITA_GIORNI = 7;
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+// 21/12/2026 (direzione): "tutto come codice sconto": stesso formato dei
+// Codici Sconto del Marketing, DR7-XXXX-XXXX. I vecchi NC-* restano validi
+// (il codice si riconosce dallo scope no_cauzione, non dal prefisso).
 function generaCodice() {
   const pezzo = () => Array.from(crypto.randomBytes(4), b => ALFABETO[b % ALFABETO.length]).join('');
-  return `NC-${pezzo()}-${pezzo()}`;
+  return `DR7-${pezzo()}-${pezzo()}`;
 }
 
 function normalizza(codice) {

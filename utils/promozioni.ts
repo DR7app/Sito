@@ -33,6 +33,8 @@ function normalizza(r: any, postiUsati: number | null): Promozione {
     prezzo_listino_giorno: r.prezzo_listino_giorno == null ? null : Number(r.prezzo_listino_giorno),
     posti_totali: posti,
     posti_residui: posti === null ? null : Math.max(0, posti - (postiUsati || 0)),
+    ricarica_importo: r.ricarica_importo == null ? null : Number(r.ricarica_importo),
+    ricarica_credito: r.ricarica_credito == null ? null : Number(r.ricarica_credito),
   };
 }
 

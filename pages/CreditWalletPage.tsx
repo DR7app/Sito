@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, Variants, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { getPromozione, promozioneRicarica } from '../utils/promozioni';
 import { useAuth } from '../hooks/useAuth';
 import { supabase } from '../supabaseClient';
 import { useCarrello } from '../hooks/useCarrello';
@@ -230,6 +231,43 @@ const CreditWalletPage: React.FC = () => {
     return cur[lang === 'it' ? it : en] as string;
   };
   const packages: CreditPackage[] = copy?.packages ?? [];
+
+  // 21/12/2026 (direzione): promozione "Ricarica Wallet" dalla pagina
+  // Promozioni (?promo=<id>). Diventa un pacchetto 'promo:<id>': il server
+  // (utils/ricaricaWallet.js) accredita il bonus solo se la promozione e'
+  // attiva e l'incasso e' esattamente il suo prezzo.
+  const location = useLocation();
+  const promoAperta = useRef<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get('promo');
+    if (!id || promoAperta.current === id) return;
+    if (!user) {
+      navigate('/signin', { state: { from: { pathname: `/credit-wallet?promo=${id}` } } });
+      return;
+    }
+    promoAperta.current = id;
+    let annullato = false;
+    getPromozione(id).then(p => {
+      if (annullato || !p || !promozioneRicarica(p) || !p.attiva) return;
+      if (p.posti_residui !== null && p.posti_residui <= 0) return;
+      const paghi = Number(p.ricarica_importo) || 0;
+      const ricevi = Number(p.ricarica_credito) || 0;
+      if (paghi <= 0 || ricevi < paghi) return;
+      const nome = (lang === 'en' && p.titolo_en) ? p.titolo_en : p.titolo;
+      setSelectedPackage({
+        id: `promo:${p.id}`,
+        series: 'promo',
+        name: nome,
+        rechargeAmount: paghi,
+        receivedAmount: ricevi,
+        bonus: Math.round((ricevi - paghi) * 100) / 100,
+        bonusPercentage: Math.round(((ricevi - paghi) / paghi) * 100),
+      });
+      setShowPaymentModal(true);
+    });
+    return () => { annullato = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search, user]);
 
   // Il Privilege Bonus si racconta una volta sola: le righe sono quelle di
   // Sito > Membership, gia' usate dalla pagina DR7 Club. Cambiarle li' le

@@ -30,8 +30,9 @@ async function pacchettiDalCms(supabase) {
   const raw = data && data.config && data.config.site_copy && data.config.site_copy.creditWallet
     ? data.config.site_copy.creditWallet.packages
     : null;
-  if (!Array.isArray(raw)) return [];
   const num = (v) => (typeof v === 'number' && isFinite(v) ? v : Number(v) || 0);
+  const promo = await pacchettiPromozioni(supabase);
+  if (!Array.isArray(raw)) return promo;
   return raw
     .filter(p => p && typeof p === 'object')
     .map(p => {
@@ -41,7 +42,40 @@ async function pacchettiDalCms(supabase) {
       const receivedAmount = p.receivedAmount != null ? num(p.receivedAmount) : rechargeAmount + bonus;
       return { id: String(p.id || ''), rechargeAmount, receivedAmount, bonusPercentage };
     })
-    .filter(p => p.id && p.rechargeAmount > 0);
+    .filter(p => p.id && p.rechargeAmount > 0)
+    .concat(promo);
+}
+
+/**
+ * 21/12/2026 (direzione): promozioni "Ricarica Wallet" (tabella promozioni,
+ * tipo 'ricarica_wallet'). Pacchetto 'promo:<id>': paghi ricarica_importo,
+ * ricevi ricarica_credito. Vale solo se scelto per id (soloPerId), mai per
+ * importo uguale. Una promozione spenta dopo il pagamento vale lo stesso:
+ * il cliente ha pagato col prezzo che vedeva.
+ */
+async function pacchettiPromozioni(supabase) {
+  try {
+    const { data, error } = await supabase
+      .from('promozioni')
+      .select('id, ricarica_importo, ricarica_credito')
+      .eq('tipo', 'ricarica_wallet');
+    if (error || !Array.isArray(data)) return [];
+    return data
+      .map(r => {
+        const rechargeAmount = Number(r.ricarica_importo) || 0;
+        const receivedAmount = Number(r.ricarica_credito) || 0;
+        return {
+          id: `promo:${r.id}`,
+          rechargeAmount,
+          receivedAmount,
+          bonusPercentage: rechargeAmount > 0 ? Math.round(((receivedAmount - rechargeAmount) / rechargeAmount) * 100) : 0,
+          soloPerId: true,
+        };
+      })
+      .filter(p => p.rechargeAmount > 0 && p.receivedAmount >= p.rechargeAmount);
+  } catch (e) {
+    return [];
+  }
 }
 
 /** Dove altro compare questo numero d'ordine? null = da nessuna parte. */
@@ -78,7 +112,7 @@ function calcolaAccredito(purchase, pacchetti, pagatoEur) {
   let bonus = 0;
   let bonusPercentuale = 0;
   const pacchetto = pacchetti.find(p => p.id === purchase.package_id)
-    || pacchetti.find(p => Math.abs(p.rechargeAmount - ricaricaScelta) < 0.01);
+    || pacchetti.find(p => !p.soloPerId && Math.abs(p.rechargeAmount - ricaricaScelta) < 0.01);
   if (!pacchetto) {
     if (r2(purchase.received_amount) > ricaricaScelta) note.push('pacchetto non trovato nel CMS: bonus non accreditato');
   } else if (Math.abs(pacchetto.rechargeAmount - pagatoEur) >= 0.01) {

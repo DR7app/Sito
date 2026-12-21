@@ -35,6 +35,18 @@ export interface Promozione {
   ordine: number;
   /** Calcolato: posti ancora liberi (null = illimitati). */
   posti_residui: number | null;
+  /**
+   * 21/12/2026: 'ricarica_wallet' = il cliente paga ricarica_importo e riceve
+   * ricarica_credito nel wallet. Niente veicoli ne' date di noleggio.
+   * Assente (prima della migrazione) = noleggio.
+   */
+  tipo?: string | null;
+  ricarica_importo?: number | null;
+  ricarica_credito?: number | null;
+}
+
+export function promozioneRicarica(p: { tipo?: string | null }): boolean {
+  return p.tipo === 'ricarica_wallet';
 }
 
 /** Quello che la prenotazione porta con se' in booking_details. */
@@ -89,8 +101,11 @@ export function promozioneVisibile(p: Promozione, ora: Date = new Date()): boole
   if (!p.attiva || !p.visibile_sito) return false;
   if (p.visibile_dal && new Date(p.visibile_dal) > ora) return false;
   if (p.visibile_al && new Date(p.visibile_al) < ora) return false;
-  if (p.noleggio_al < oggiRoma(ora)) return false;
   if (p.posti_residui !== null && p.posti_residui <= 0) return false;
+  if (promozioneRicarica(p)) {
+    return Number(p.ricarica_importo) > 0 && Number(p.ricarica_credito) >= Number(p.ricarica_importo);
+  }
+  if (p.noleggio_al < oggiRoma(ora)) return false;
   if (!p.veicoli.length) return false;
   return true;
 }

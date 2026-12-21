@@ -15,6 +15,7 @@ import {
   aggiungiGiorni,
   restringiGruppoAPromo,
   dataIt,
+  promozioneRicarica,
   type Promozione,
 } from '../utils/promozioni';
 import {
@@ -256,6 +257,13 @@ const PrevenditePage: React.FC = () => {
    */
   function prenotaPromo(p: Promozione) {
     setPromoErrore(null);
+    // 21/12/2026: promozione Ricarica Wallet: si paga dalla pagina Credit
+    // Wallet, il credito arriva da solo dopo il pagamento.
+    if (promozioneRicarica(p)) {
+      setPromoScelta(null);
+      navigate(`/credit-wallet?promo=${p.id}`);
+      return;
+    }
     const ids = p.veicoli.map(v => v.id);
     let gruppo: (typeof tuttiVeicoli)[number] | null = null;
     for (const v of tuttiVeicoli) {
@@ -353,6 +361,21 @@ const PrevenditePage: React.FC = () => {
   );
 
   const PrezzoPromo: React.FC<{ p: Promozione }> = ({ p }) => {
+    if (promozioneRicarica(p)) {
+      const paghi = Number(p.ricarica_importo) || 0;
+      const ricevi = Number(p.ricarica_credito) || 0;
+      const bonusPct = paghi > 0 ? Math.round(((ricevi - paghi) / paghi) * 100) : 0;
+      return (
+        <div className="space-y-1">
+          <div className="text-sm text-gray-400">{t({ it: 'Ricarichi', en: 'Top up' })} <span className="text-white font-semibold">{euro(paghi)}</span></div>
+          <div className="flex items-end gap-3 flex-wrap">
+            <span className="text-3xl font-bold text-white">{euro(ricevi)}</span>
+            <span className="text-sm text-gray-400 mb-1">{t({ it: 'di credito', en: 'of credit' })}</span>
+            {bonusPct > 0 && <span className="mb-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-white text-black">+{bonusPct}%</span>}
+          </div>
+        </div>
+      );
+    }
     const sconto = p.prezzo_listino_giorno && p.prezzo_listino_giorno > p.prezzo_giorno
       ? Math.round((1 - p.prezzo_giorno / p.prezzo_listino_giorno) * 100)
       : null;
@@ -370,7 +393,22 @@ const PrevenditePage: React.FC = () => {
     );
   };
 
-  const DettagliPromo: React.FC<{ p: Promozione }> = ({ p }) => (
+  const DettagliPromo: React.FC<{ p: Promozione }> = ({ p }) => promozioneRicarica(p) ? (
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+      <dt className="text-gray-500">{t({ it: 'Paghi', en: 'You pay' })}</dt>
+      <dd className="text-white text-right font-medium">{euro(Number(p.ricarica_importo) || 0)}</dd>
+      <dt className="text-gray-500">{t({ it: 'In omaggio', en: 'Free bonus' })}</dt>
+      <dd className="text-white text-right font-medium">{euro((Number(p.ricarica_credito) || 0) - (Number(p.ricarica_importo) || 0))}</dd>
+      <dt className="text-gray-500">{t({ it: 'Credito totale', en: 'Total credit' })}</dt>
+      <dd className="text-white text-right font-medium">{euro(Number(p.ricarica_credito) || 0)}</dd>
+      {p.posti_residui !== null && p.posti_residui <= 5 && (
+        <>
+          <dt className="text-amber-400 uppercase tracking-wider">{t({ it: 'Posti', en: 'Places' })}</dt>
+          <dd className="text-amber-400 text-right font-medium">{t({ it: 'ne restano', en: 'only' })} {p.posti_residui}</dd>
+        </>
+      )}
+    </dl>
+  ) : (
     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
       <dt className="text-gray-500">{t({ it: 'Noleggi dal', en: 'Rentals from' })}</dt>
       <dd className="text-white text-right font-medium">{dataIt(p.noleggio_dal)}</dd>
@@ -423,7 +461,9 @@ const PrevenditePage: React.FC = () => {
               {t({ it: 'PROMOZIONI', en: 'PROMOTIONS' })}
             </h2>
             <p className="text-center text-gray-400 text-sm mb-8">
-              {t({ it: 'Prezzo speciale al giorno, posti limitati. Prenoti subito.', en: 'Special daily price, limited availability. Book now.' })}
+              {promozioni.every(promozioneRicarica)
+                ? t({ it: 'Offerte speciali, posti limitati.', en: 'Special offers, limited availability.' })
+                : t({ it: 'Prezzo speciale al giorno, posti limitati. Prenoti subito.', en: 'Special daily price, limited availability. Book now.' })}
             </p>
             {promoErrore && (
               <div className="border border-red-800 bg-red-950/40 rounded-lg p-3 text-sm text-red-300 max-w-xl mx-auto mb-6">{promoErrore}</div>
@@ -443,14 +483,16 @@ const PrevenditePage: React.FC = () => {
                     <PrezzoPromo p={p} />
                     <DettagliPromo p={p} />
                     <p className="text-xs text-gray-500">
-                      {t({ it: 'Cauzione, assicurazione e km come una normale prenotazione.', en: 'Deposit, insurance and km as in a normal booking.' })}
+                      {promozioneRicarica(p)
+                        ? t({ it: 'Il credito arriva nel tuo Credit Wallet subito dopo il pagamento.', en: 'The credit reaches your Credit Wallet right after payment.' })
+                        : t({ it: 'Cauzione, assicurazione e km come una normale prenotazione.', en: 'Deposit, insurance and km as in a normal booking.' })}
                     </p>
                     <div className="mt-auto grid grid-cols-1 gap-2">
                       <button
                         onClick={() => prenotaPromo(p)}
                         className="w-full bg-white text-black py-3 font-bold text-sm tracking-wider hover:bg-gray-200 transition-colors"
                       >
-                        {t({ it: 'PRENOTA', en: 'BOOK' })}
+                        {promozioneRicarica(p) ? t({ it: 'RICARICA ORA', en: 'TOP UP NOW' }) : t({ it: 'PRENOTA', en: 'BOOK' })}
                       </button>
                       <button
                         onClick={() => setPromoScelta(p)}
@@ -747,7 +789,10 @@ const PrevenditePage: React.FC = () => {
                 <DettagliPromo p={promoScelta} />
               </div>
               <p className="text-xs text-gray-500">
-                {t({
+                {promozioneRicarica(promoScelta) ? t({
+                  it: 'Paghi con carta e il credito totale arriva da solo nel tuo Credit Wallet, subito dopo il pagamento.',
+                  en: 'Pay by card and the total credit reaches your Credit Wallet automatically, right after payment.',
+                }) : t({
                   it: 'Il prezzo promozionale vale sui giorni di noleggio. Cauzione, assicurazione e km si scelgono come in una normale prenotazione e dipendono dal profilo del conducente. Non si somma ad altri codici sconto.',
                   en: 'The promotional price applies to the rental days. Deposit, insurance and km are chosen as in a normal booking and depend on the driver profile. Cannot be combined with other discount codes.',
                 })}
@@ -763,15 +808,15 @@ const PrevenditePage: React.FC = () => {
                   onClick={() => prenotaPromo(promoScelta)}
                   className="flex-[2] bg-white text-black py-3 font-bold text-sm tracking-wider hover:bg-gray-200 transition-colors"
                 >
-                  {t({ it: 'PRENOTA', en: 'BOOK' })}
+                  {promozioneRicarica(promoScelta) ? t({ it: 'RICARICA ORA', en: 'TOP UP NOW' }) : t({ it: 'PRENOTA', en: 'BOOK' })}
                 </button>
               </div>
-              <p className="text-xs text-gray-600 text-center">
+              {!promozioneRicarica(promoScelta) && <p className="text-xs text-gray-600 text-center">
                 {t({
                   it: 'Nella prenotazione paghi con carta o Credit Wallet, oppure la aggiungi al carrello.',
                   en: 'In the booking you pay by card or Credit Wallet, or add it to the cart.',
                 })}
-              </p>
+              </p>}
             </div>
           </div>
         </div>

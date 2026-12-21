@@ -942,7 +942,7 @@ async function elaboraOrdine(supabase, orderId, isSuccess, authCode, errorMessag
                       user_id: newBooking.user_id,
                       amount: cashbackAmount,
                       type: 'credit',
-                      description: `Cashback DR7 Club ${cashbackPct}% su prenotazione DR7-${newBooking.id.substring(0, 8).toUpperCase()}`,
+                      description: `Reward DR7 Club ${cashbackPct}% su prenotazione DR7-${newBooking.id.substring(0, 8).toUpperCase()}`,
                       reference_id: newBooking.id,
                       reference_type: 'card_bonus'
                     });
@@ -1112,7 +1112,7 @@ async function elaboraOrdine(supabase, orderId, isSuccess, authCode, errorMessag
                       transaction_type: 'credit',
                       amount: cashbackAmount,
                       balance_after: newBalance,
-                      description: `Cashback DR7 Club ${cashbackPct}% su ricarica wallet (€${paidEur.toFixed(2)} pagati con carta)`,
+                      description: `Reward DR7 Club ${cashbackPct}% su ricarica wallet (€${paidEur.toFixed(2)} pagati con carta)`,
                       reference_id: purchase.id,
                       reference_type: 'card_bonus'
                     });

@@ -106,8 +106,8 @@ export function isBonusReferenceType(referenceType: string | null | undefined): 
 
 /** Etichette italiane per il dettaglio "da dove arriva il bonus". */
 export const WALLET_REFERENCE_LABELS: Record<string, string> = {
-  card_bonus: 'Cashback pagamento con carta',
-  cashback_3_percent: 'Cashback pagamento con carta',
+  card_bonus: 'Reward pagamento con carta',
+  cashback_3_percent: 'Reward pagamento con carta',
   wallet_package_bonus: 'Bonus pacchetto ricarica',
   welcome_bonus: 'Bonus di benvenuto',
   registration_bonus: 'Bonus registrazione',

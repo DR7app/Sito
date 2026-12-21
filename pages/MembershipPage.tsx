@@ -372,7 +372,7 @@ const MembershipPage: React.FC = () => {
                 o toglie un livello, questa sezione cambia da sola. */}
             <ClubTiersBoard
                 lang={lang}
-                eyebrow={tx(copy.tiers_eyebrow_it || 'Programma Cashback', copy.tiers_eyebrow_en || 'Cashback Programme')}
+                eyebrow={tx(copy.tiers_eyebrow_it || 'Programma Reward', copy.tiers_eyebrow_en || 'Reward Programme')}
                 title={tx(copy.tiers_title_it || 'Tutti i livelli', copy.tiers_title_en || 'Every tier')}
                 note={tx(copy.tiers_note_it || 'Un solo percorso.', copy.tiers_note_en || 'One single path.')}
             />

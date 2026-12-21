@@ -69,7 +69,7 @@ const it = {
       { t: 'Contratto', d: 'Generato con i dati del cliente e firmato dal suo telefono con codice OTP.' },
       { t: 'Consegna e rientro', d: 'Chilometri, sforo, danni, penali e multe registrati sulla prenotazione giusta.' },
       { t: 'Fattura', d: 'Emessa sul pagato e inviata al SDI. Una sola per prenotazione, mai doppia.' },
-      { t: 'Dopo il servizio', d: 'Richiesta di recensione, cashback nel wallet, promemoria e offerte di prolungamento.' },
+      { t: 'Dopo il servizio', d: 'Richiesta di recensione, reward nel wallet, promemoria e offerte di prolungamento.' },
     ],
   },
   momenti: [
@@ -106,7 +106,7 @@ const it = {
       { t: 'Operatività', v: ['Prenotazioni e calendario giornaliero', 'Preventivi', 'Contratti con firma OTP', 'Uscite straordinarie e tour', 'Ticket interni'] },
       { t: 'Incassi e amministrazione', v: ['Pagamenti Nexi e pay-by-link', 'Cauzioni e acconti', 'Fatturazione elettronica SDI', 'Insoluti e solleciti', 'Fornitori e fatture passive'] },
       { t: 'Clienti', v: ['Scheda cliente con documenti', 'Lettura documenti con AI', 'Rete EMTN', 'Compleanni e scadenze', 'Iscritti dal sito'] },
-      { t: 'Marketing', v: ['Campagne WhatsApp ed email', 'Messaggi automatici modificabili', 'Recensioni Google', 'Codici sconto e prevendite', 'Wallet, cashback e referral'] },
+      { t: 'Marketing', v: ['Campagne WhatsApp ed email', 'Messaggi automatici modificabili', 'Recensioni Google', 'Codici sconto e prevendite', 'Wallet, reward e referral'] },
       { t: 'Flotta e magazzino', v: ['Veicoli e categorie', 'GPS della flotta', 'Danni e penali', 'Multe', 'Magazzino per attività'] },
       { t: 'Persone e controllo', v: ['Operatori, ruoli e permessi', 'Rilevazione orari e pause', 'Dashboard e report per attività', 'Sito web gestito dal gestionale', 'Allarmi e controlli automatici'] },
     ],
@@ -157,7 +157,7 @@ const it = {
     cta: 'Richiedi un preventivo',
     tiers: [
       { name: 'Starter', scope: 'Una sede, una attività', features: ['Prenotazioni e calendario', 'Preventivi e contratti con firma OTP', 'Pagamenti Nexi e cauzioni', 'Schede cliente'], highlight: false },
-      { name: 'Pro', scope: 'Aziende in crescita', features: ['Tutto di Starter', 'Fatturazione elettronica SDI', 'Messaggi automatici WhatsApp', 'Lettura documenti con AI', 'Rete EMTN', 'Wallet, cashback e campagne'], highlight: true },
+      { name: 'Pro', scope: 'Aziende in crescita', features: ['Tutto di Starter', 'Fatturazione elettronica SDI', 'Messaggi automatici WhatsApp', 'Lettura documenti con AI', 'Rete EMTN', 'Wallet, reward e campagne'], highlight: true },
       { name: 'Enterprise', scope: 'Più attività e più sedi', features: ['Terra, Mare, Aria, Soggiorni, Lavaggio', 'Personale, orari e magazzino', 'Sito web gestito dal gestionale', 'Onboarding e supporto dedicati'], highlight: false },
     ],
   },
@@ -235,7 +235,7 @@ const en: Copy = {
       { t: 'Contract', d: 'Filled in with the customer’s data and signed from their phone with an OTP code.' },
       { t: 'Handover and return', d: 'Mileage, overage, damages, penalties and fines logged on the right booking.' },
       { t: 'Invoice', d: 'Issued when paid and sent to SDI. One per booking, never twice.' },
-      { t: 'After the service', d: 'Review request, wallet cashback, reminders and extension offers.' },
+      { t: 'After the service', d: 'Review request, wallet reward, reminders and extension offers.' },
     ],
   },
   momenti: [
@@ -272,7 +272,7 @@ const en: Copy = {
       { t: 'Operations', v: ['Bookings and daily calendar', 'Quotes', 'Contracts with OTP signature', 'Special trips and tours', 'Internal tickets'] },
       { t: 'Payments and admin', v: ['Nexi payments and pay-by-link', 'Deposits and down payments', 'SDI e-invoicing', 'Unpaid balances and reminders', 'Suppliers and purchase invoices'] },
       { t: 'Customers', v: ['Customer profile with documents', 'AI document reading', 'EMTN network', 'Birthdays and expiries', 'Website sign-ups'] },
-      { t: 'Marketing', v: ['WhatsApp and email campaigns', 'Editable automatic messages', 'Google reviews', 'Discount codes and presales', 'Wallet, cashback and referrals'] },
+      { t: 'Marketing', v: ['WhatsApp and email campaigns', 'Editable automatic messages', 'Google reviews', 'Discount codes and presales', 'Wallet, reward and referrals'] },
       { t: 'Fleet and inventory', v: ['Vehicles and categories', 'Fleet GPS', 'Damages and penalties', 'Fines', 'Inventory per business'] },
       { t: 'People and control', v: ['Staff, roles and permissions', 'Time tracking and breaks', 'Dashboards and reports per business', 'Website managed from the platform', 'Automatic alarms and checks'] },
     ],
@@ -323,7 +323,7 @@ const en: Copy = {
     cta: 'Request a quote',
     tiers: [
       { name: 'Starter', scope: 'One location, one business', features: ['Bookings and calendar', 'Quotes and OTP-signed contracts', 'Nexi payments and deposits', 'Customer profiles'], highlight: false },
-      { name: 'Pro', scope: 'Growing companies', features: ['Everything in Starter', 'SDI e-invoicing', 'Automatic WhatsApp messages', 'AI document reading', 'EMTN network', 'Wallet, cashback and campaigns'], highlight: true },
+      { name: 'Pro', scope: 'Growing companies', features: ['Everything in Starter', 'SDI e-invoicing', 'Automatic WhatsApp messages', 'AI document reading', 'EMTN network', 'Wallet, reward and campaigns'], highlight: true },
       { name: 'Enterprise', scope: 'Several businesses and locations', features: ['Land, Sea, Air, Stays, Wash', 'Staff, hours and inventory', 'Website managed from the platform', 'Dedicated onboarding and support'], highlight: false },
     ],
   },

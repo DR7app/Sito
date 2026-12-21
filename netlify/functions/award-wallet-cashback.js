@@ -66,7 +66,7 @@ exports.handler = async (event) => {
       transaction_type: 'credit',
       amount: cashbackAmount,
       balance_after: newBalance,
-      description: `Cashback DR7 Club ${cashbackPct}% su ricarica wallet (€${paidEur.toFixed(2)} pagati con carta)`,
+      description: `Reward DR7 Club ${cashbackPct}% su ricarica wallet (€${paidEur.toFixed(2)} pagati con carta)`,
       reference_id: purchase.id,
       reference_type: 'card_bonus',
     });

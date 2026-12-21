@@ -15,14 +15,12 @@ const crypto = require('crypto');
 
 const SCOPE = 'no_cauzione';
 const VALIDITA_GIORNI = 7;
-const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-// 21/12/2026 (direzione): "tutto come codice sconto": stesso formato dei
-// Codici Sconto del Marketing, DR7-XXXX-XXXX. I vecchi NC-* restano validi
-// (il codice si riconosce dallo scope no_cauzione, non dal prefisso).
+// 21/12/2026 (direzione): "que des chiffres": solo cifre come tutti i codici,
+// 8 cifre, la prima mai zero, niente trattini. I vecchi NC-* e DR7-* restano
+// validi (il codice si riconosce dallo scope no_cauzione, non dal prefisso).
 function generaCodice() {
-  const pezzo = () => Array.from(crypto.randomBytes(4), b => ALFABETO[b % ALFABETO.length]).join('');
-  return `DR7-${pezzo()}-${pezzo()}`;
+  return Array.from(crypto.randomBytes(8), (b, i) => String(i === 0 ? 1 + (b % 9) : b % 10)).join('');
 }
 
 function normalizza(codice) {

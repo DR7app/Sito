@@ -2134,7 +2134,7 @@ const CarWashBookingPage: React.FC<CarWashBookingPageProps> = ({
                     type="text"
                     value={discountCode}
                     onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
-                    placeholder={t({ it: "Inserisci codice (es. DR7-XXXX-XXXX)", en: "Enter code (e.g. DR7-XXXX-XXXX)" })}
+                    placeholder={t({ it: "Inserisci codice (es. 12345678)", en: "Enter code (e.g. 12345678)" })}
                     className="flex-1 px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 uppercase"
                   />
                   <button

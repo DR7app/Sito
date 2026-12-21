@@ -7127,7 +7127,7 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
                         value={codiceNcInput}
                         onChange={e => { setCodiceNcInput(e.target.value.toUpperCase()); setCodiceNcErrore(null); }}
                         onKeyDown={e => { if (e.key === 'Enter') void verificaCodiceNoCauzione(); }}
-                        placeholder="DR7-XXXX-XXXX"
+                        placeholder="12345678"
                         className="flex-1 min-w-0 bg-black border border-gray-600 px-3 py-2 text-white text-sm uppercase tracking-wider outline-none focus:border-white"
                       />
                       <button
@@ -8615,7 +8615,7 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
                         type="text"
                         value={discountCode}
                         onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
-                        placeholder={t({ it: "Inserisci codice (es. DR7-XXXX-XXXX)", en: "Enter code (e.g. DR7-XXXX-XXXX)" })}
+                        placeholder={t({ it: "Inserisci codice (es. 12345678)", en: "Enter code (e.g. 12345678)" })}
                         className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 text-sm uppercase"
                       />
                       <button

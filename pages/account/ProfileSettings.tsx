@@ -176,7 +176,7 @@ const ProfileSettings = () => {
                 // Da qui l'inversione ricarica/bonus vista sul profilo.
                 const { data: allTxs } = await supabase
                     .from('credit_transactions')
-                    .select('amount, transaction_type, reference_type, description')
+                    .select('amount, transaction_type, reference_type, description, created_at')
                     .eq('user_id', user.id);
                 const split = splitWalletBalance(balance, allTxs);
                 setBonusTotal(split.bonusEur);

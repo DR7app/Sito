@@ -128,6 +128,39 @@ export interface WalletTransactionLike {
   amount: number | string | null
   transaction_type?: string | null
   reference_type?: string | null
+  /** Serve per l'ordine: il residuo si calcola movimento per movimento. */
+  created_at?: string | null
+}
+
+/**
+ * 23/12/2026 (caso Runchina): il credito reale residuo si calcola seguendo i
+ * movimenti in ordine, con due conti separati. Accredito reale -> conto reale,
+ * accredito bonus -> conto bonus; ogni addebito toglie PRIMA dal reale, poi
+ * dal bonus (regola della direzione, 08/08/2026).
+ *
+ * Prima si faceva "bonus = min(saldo, tutti i bonus mai accreditati)": un bonus
+ * gia' speso restava contato per sempre, quindi dopo una ricarica nuova parte
+ * dei soldi pagati risultava bonus (e un bonus segnato come reale gonfiava il
+ * capitale). Torna al centesimo con il saldo: il residuo non supera mai il saldo.
+ */
+export function creditoRealeResiduo(balanceEur: number, transactions: WalletTransactionLike[] | null | undefined): number {
+  const balance = Math.max(0, Number(balanceEur) || 0)
+  const ordinate = [...(transactions || [])].sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')))
+  let reale = 0
+  let bonus = 0
+  for (const t of ordinate) {
+    const amt = Number(t.amount || 0)
+    if (!Number.isFinite(amt) || amt <= 0) continue
+    if (t.transaction_type === 'credit') {
+      if (isBonusReferenceType(t.reference_type)) bonus += amt
+      else reale += amt
+    } else if (t.transaction_type === 'debit') {
+      const daReale = Math.min(reale, amt)
+      reale -= daReale
+      bonus = Math.max(0, bonus - (amt - daReale))
+    }
+  }
+  return Math.round(Math.min(balance, Math.max(0, reale)) * 100) / 100
 }
 
 export interface WalletSplit {
@@ -167,9 +200,10 @@ export function splitWalletBalance(
     breakdown.set(ref, { amount: cur.amount + amt, count: cur.count + 1 })
   }
 
-  // Il bonus si consuma per ultimo -> il residuo non puo' superare il saldo.
-  const bonusEur = Math.round(Math.min(Math.max(balance, 0), lifetimeBonus) * 100) / 100
-  const realEur = Math.round(Math.max(0, balance - bonusEur) * 100) / 100
+  // Il bonus si consuma per ultimo: residuo calcolato movimento per movimento.
+  void lifetimeBonus
+  const realEur = creditoRealeResiduo(balance, transactions)
+  const bonusEur = Math.round(Math.max(0, balance - realEur) * 100) / 100
 
   const bonusBreakdown = Array.from(breakdown.entries())
     .map(([referenceType, v]) => ({

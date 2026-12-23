@@ -62,6 +62,8 @@ import PartnerNotificationSettings from './pages/partner/settings/PartnerNotific
 import PartnerPayoutSettings from './pages/partner/settings/PartnerPayoutSettings';
 import CookieBanner from './components/ui/CookieBanner';
 import NovitaSitoWidget from './components/ui/NovitaSito';
+import NotificheAutomatiche from './components/ui/NotificheAutomatiche';
+import DecorazioniFestive from './components/system/DecorazioniFestive';
 import PrevenditePopup from './components/ui/PrevenditePopup';
 import PrevenditePage from './pages/PrevenditePage';
 import MiePrevendite from './pages/account/MiePrevendite';
@@ -520,6 +522,10 @@ const MainContent = () => {
         <CookieBanner />
         {/* 22/12/2026: novita' e avvisi di urgenza (Centralina Pro > Notifiche sito) */}
         <NovitaSitoWidget />
+        {/* 23/12/2026: notifiche attive in automatico per chi e' iscritto */}
+        <NotificheAutomatiche />
+        {/* 23/12/2026: Theme Manager, decorazioni delle feste (Centralina Pro > Tema del sito) */}
+        <DecorazioniFestive />
         <PrevenditePopup />
         <ConsentPopupManager />
         {aspetto.auto_booking_popup_enabled && <AutoBookingPopup />}

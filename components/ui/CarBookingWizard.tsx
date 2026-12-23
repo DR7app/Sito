@@ -2618,7 +2618,7 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
     lavaggioFee, experienceCost, flexCost, supercarDepositSurcharge, deliveryFee,
     extraDayApplied,
     listSubtotal, hasDynamicDiscount, dynamicDiscountPct,
-    uncappedSubtotal, clampHit, clampLimitDaily, clampLimitTotal
+    uncappedSubtotal, clampHit, clampLimitDaily, clampLimitTotal, combinedCoeff
   } = useMemo(() => {
     const zero = {
       duration: { days: 0, hours: 0 }, rentalCost: 0, prevenditaCopertura: 0, promoGiorni: 0, insuranceCost: 0, extrasCost: 0, kmPackageCost: 0, pickupFee: 0, dropoffFee: 0, subtotal: 0, taxes: 0, total: 0, includedKm: 0, driverAge: 0, licenseYears: 0, youngDriverFee: 0, recentLicenseFee: 0, secondDriverFee: 0, recommendedKm: null, membershipDiscount: 0, membershipTier: null, originalTotal: 0, finalTotal: 0,
@@ -3213,6 +3213,40 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
   const extrasUpsellCost = selectedUpsellExtras.reduce((sum, svc) => sum + roundToTwoDecimals(svc.price * 0.90), 0);
   const totalWashUpsellCost = roundToTwoDecimals(washUpsellCost + extrasUpsellCost);
   const grandTotal = finalPriceWithBirthdayDiscount + totalWashUpsellCost;
+
+  // 23/12/2026 (Urus di Runchina, 1.264,41 invece di circa 2.000): la
+  // prenotazione dal sito non diceva come si arrivava al totale — niente
+  // noleggio, coefficienti, minimo, codice sconto. Adesso ogni prenotazione
+  // porta con se' il conto completo, cosi' un prezzo strano si spiega subito.
+  const dettaglioPrezzo = useMemo(() => ({
+    calcolato_il: new Date().toISOString(),
+    giorni: duration?.days ?? null,
+    noleggio: roundToTwoDecimals(rentalCost || 0),
+    prezzo_base_giorno: dynamicPricing?.selectedBaseRateEur ?? effectivePricePerDay ?? null,
+    coefficiente: typeof combinedCoeff === 'number' ? Math.round(combinedCoeff * 10000) / 10000 : null,
+    coefficienti: dynamicPricing?.breakdown?.map(b => ({ voce: b.label, coeff: b.coeff })) ?? null,
+    minimo_giorno: dynamicPricing?.minPrice ?? null,
+    massimo_giorno: dynamicPricing?.maxPrice ?? null,
+    limite_applicato: clampHit ?? null,
+    prezzo_dinamico_ok: !!dynamicPricing?.enabled,
+    assicurazione: roundToTwoDecimals(insuranceCost || 0),
+    km: roundToTwoDecimals(kmPackageCost || 0),
+    lavaggio: roundToTwoDecimals(lavaggioFee || 0),
+    experience: roundToTwoDecimals(experienceCost || 0),
+    consegna_ritiro: roundToTwoDecimals((deliveryFee || 0) + (pickupFee || 0) + (dropoffFee || 0)),
+    extra: roundToTwoDecimals(extrasCost || 0),
+    secondo_conducente: roundToTwoDecimals(secondDriverFee || 0),
+    prevendita_copertura: roundToTwoDecimals(prevenditaCopertura || 0),
+    subtotale_dopo_coefficienti: roundToTwoDecimals(subtotal || 0),
+    sconto_membership: roundToTwoDecimals(membershipDiscount || 0),
+    codice_sconto: appliedDiscount?.code ?? null,
+    codice_sconto_tipo: appliedDiscount ? `${appliedDiscount.type} ${appliedDiscount.amount}` : null,
+    sconto_codice: roundToTwoDecimals(discountAmount || 0),
+    lavaggi_aggiunti: roundToTwoDecimals(totalWashUpsellCost || 0),
+    totale: roundToTwoDecimals(grandTotal || 0),
+  }), [duration, rentalCost, dynamicPricing, effectivePricePerDay, combinedCoeff, clampHit, insuranceCost, kmPackageCost,
+    lavaggioFee, experienceCost, deliveryFee, pickupFee, dropoffFee, extrasCost, secondDriverFee, prevenditaCopertura,
+    subtotal, membershipDiscount, appliedDiscount, discountAmount, totalWashUpsellCost, grandTotal]);
   /** Credit Wallet scelto ma saldo sotto l'importo da pagare davvero. */
   const creditoNonBasta = formData.paymentMethod === 'credit' && !isLoadingBalance && creditBalance < grandTotal;
 
@@ -4148,6 +4182,7 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
         customer_email: rEmail,
         customer_phone: rPhone,
         booking_details: {
+          dettaglio_prezzo: dettaglioPrezzo,
           ...dettagliPrevendita,
             ...dettagliPromo,
           // I chilometri della consegna stanno qui: in `bookings` non c'e' una
@@ -5071,6 +5106,7 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
           service_type: 'car_rental',
           booking_usage_zone: formData.usageZone || null,
           booking_details: {
+            dettaglio_prezzo: dettaglioPrezzo,
             ...dettagliPrevendita,
             ...dettagliPromo,
             customer: {
@@ -5463,6 +5499,7 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
           customer_email: nEmail,
           customer_phone: nPhone,
           booking_details: {
+            dettaglio_prezzo: dettaglioPrezzo,
             ...dettagliPrevendita,
             ...dettagliPromo,
             nexi_order_id: nexiOrderId,

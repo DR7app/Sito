@@ -4730,14 +4730,18 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
       const { data: { session } } = await supabase.auth.getSession();
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`;
-      await fetch('/.netlify/functions/validate-discount-code', {
+      // 24/12/2026: prima chiamava validate-discount-code, che controlla il
+      // codice ma non registra niente: l'uso non finiva mai in
+      // discount_code_usages (Urus di Runchina). Ora registra davvero.
+      await fetch('/.netlify/functions/redeem-discount-code', {
         method: 'POST',
         headers,
         body: JSON.stringify({
-          action: 'apply_rental',
           code: appliedDiscount.code,
-          booking_id: bookingId,
-          service_type: serviceType
+          bookingId,
+          customerName: `${formData.firstName || ''} ${formData.lastName || ''}`.trim() || undefined,
+          serviceType: categoryContext === 'corporate-fleet' ? 'aziendali' : serviceType,
+          discountApplied: Math.round((discountAmount || 0) * 100),
         })
       });
       console.log('Discount code marked as used:', appliedDiscount.code);
@@ -5686,29 +5690,6 @@ const CarBookingWizard: React.FC<CarBookingWizardProps> = ({ item, categoryConte
             } catch (discountErr) {
               console.error('Failed to mark discount code as used:', discountErr);
             }
-          }
-
-          // Redeem discount code
-          if (appliedDiscount?.code) {
-            (async () => {
-              const { data: { session } } = await supabase.auth.getSession();
-              const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-              if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`;
-              fetch('/.netlify/functions/redeem-discount-code', {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({
-                  code: appliedDiscount.code,
-                  bookingId: insertedBooking.id,
-                  customerName: nFullName,
-                  serviceType: categoryContext === 'cars' ? 'supercar'
-                    : categoryContext === 'urban-cars' ? 'utilitarie'
-                    : categoryContext === 'corporate-fleet' ? 'aziendali'
-                    : 'noleggio',
-                  discountApplied: Math.round(discountAmount * 100),
-                })
-              }).catch(e => console.error('Redeem discount error', e));
-            })();
           }
 
           // FIX 2: Invalidate vehicle cache after successful booking
